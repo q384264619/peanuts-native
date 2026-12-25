@@ -1,0 +1,40 @@
+# Game profile of Snipperclips (Switch, base game 1.0.0 = v0)
+# Format: see dm/games/README.md
+# PEANUTS: a provisional Peanuts Native profile (Banana Native has none for this title); made from the survey, not brought up yet
+# SFB Games on Unity (IL2CPP) with FMOD, SDK 0.12.13, NVN; subsdk0 is the movie module, subsdk1 libcurl, subsdk2 NVN, subsdk3 sf.
+# The shaders are Shader objects in the UnityFS bundles and data.unity3d under Data/ (shader_split.py through unityfs.py).
+# Status: provisional profile (dm/games/profile_guess.py from the survey); memory values not measured yet, SDK 0 NVN object sizes unchecked
+
+# ---- Identity ----
+title_id	0100704000B3A000
+program_id	0100704000B3A000
+
+# ---- App ----
+name	Snipperclips
+ipa	Snipperclips.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v0	1.0.0	main=a3a1f9a0dced0d44b04f4a3dc9e182fa	subsdk0=71fa18179401eef00b5e0f0e0f9c3d33	subsdk1=233627aab5c5f144179d1554361e5ff5	subsdk2=4d422b7bebdbcc865ecb5b399c784d95	subsdk3=1a6f70b90aa17749258d2c606a68f438	sdk=1df59a46d2a0487cd1dfd4598e975624
+package	v0
+shader_versions	v0
+
+# ---- Files ----
+# every module main imports from
+modules	main subsdk0 subsdk1 subsdk2 subsdk3 sdk
+romfs_marker	Data/resources.assets
+zip_store	.assets:.dat:.resource:.metallib
+
+# ---- Memory ----
+# guess: main sets a heap of at most the pool − 64 MB: a 3328 MB heap region
+mem_reserve	0x100000000
+# guess
+mem_alias	0x10000000
+# the NPDM declares 0 MB of system resource: IsVirtualAddressMemoryEnabled is false, as on Horizon (Big Brain Academy: Brain vs. Brain sets a heap only then)
+sys_resource	0x0
+# the NPDM declares a 36-bit address space
+address_space	36
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	UnityFS bundles and data.unity3d under Data/: 367 shaders (pixel 227, vertex 140) in the base game's data

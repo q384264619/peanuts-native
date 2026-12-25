@@ -90,6 +90,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Bayonetta 3](01004A4010FEA000/README.md) | `01004A4010FEA000` | 1.2.0 | 13.3.2 | PlatinumGames' engine | NVN |
 | [Big Brain Academy: Brain vs. Brain](0100620012D6E000/README.md) | `0100620012D6E000` | 1.2.0 | 11.4.3 | NintendoWare Bezel Engine 1.56 | NVN |
 | [BioShock Infinite: The Complete Edition](0100D560102C8000/README.md) | `0100D560102C8000` | 1.0.1 | 9.3.1 | Unreal Engine 3 (Irrational / Virtuos), Wwise, Bink 2 | NVN |
+| [Biped](010067E01198A000/README.md) | `010067E01198A000` | 4.0.0 (`v262144`) | 17.5.4 | Unity 2022.3.20f1 IL2CPP, FMOD and Wwise | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Blasphemous](0100698009C6E000/README.md) | `0100698009C6E000` | 1.0.8 | 8.3.1 | Unity 2017.4.28f1 IL2CPP, FMOD | NVN |
 | [Blasphemous 2](010040801A4C8000/README.md) | `010040801A4C8000` | 1.0.8 | 15.3.2 | Unity 2021.3.20f1 IL2CPP, FMOD | NVN |
 | [Bluey: The Videogame](01008C2019598000/README.md) | `01008C2019598000` | 1.0.13 | 19.3.14 | Unity 2022.3.62f2 IL2CPP, FMOD | NVN <!-- PEANUTS: Peanuts-only profile --> |
@@ -97,6 +98,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Brain Memory Training Academy](0100F5D01DA3A000/README.md) | `0100F5D01DA3A000` | 1.0.0 (base) | 16.2.4 | Unity 2022.3.5f1 IL2CPP | NVN |
 | [Broforce](010060A00B53C000/README.md) | `010060A00B53C000` | 1.1.3167 | 5.4.0 | Unity 2017.4.7f1 IL2CPP, FMOD | NVN <!-- PEANUTS: a Peanuts profile, run on Android only --> |
 | [Brotato](01002EF01A316000/README.md) | `01002EF01A316000` | 1.1.14.5a | 20.5.17 | Godot 3.6.1 (Blobfish, .hvp archives) | NVN <!-- PEANUTS: Peanuts-only profile --> |
+| [Brothers: A Tale of Two Sons](01000D500D08A000/README.md) | `01000D500D08A000` | 2.0.0 (`v131072`) | 6.4.0 | Unreal Engine 3 (package 864) | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Captain Tsubasa 2: World Fighters](01009720213B0000/README.md) | `01009720213B0000` | 1.0.6 | 18.3.1 | Unreal, Wwise | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Captain Tsubasa: Rise of New Champions](0100EAE010560000/README.md) | `0100EAE010560000` | v1048576 | 9.3.0 | Tamsoft in-house engine, CRIWARE | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Captain Toad: Treasure Tracker](01009BF0072D4000/README.md) | `01009BF0072D4000` | 1.4.2 | 8.2.0 | Nintendo EPD Tokyo (`al` over sead / agl) | NVN |
@@ -207,6 +209,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Monster Sanctuary](0100A0F00DA68000/README.md) | `0100A0F00DA68000` | 2.1.0 (provisional, packed on a PC, not run on a device) | 9.4.1 | Unity 2018.4.23f1 IL2CPP, FMOD | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [Monster Train 2](010051701FB46000/README.md) | `010051701FB46000` | 1.1.1 | 18.3.5 | Unity 2022.3.54f1 IL2CPP | NVN |
 | [MotoGP 25](01006C7021024000/README.md) | `01006C7021024000` | 1.0.4 (`v262144`) | 18 | Unreal Engine 5 | NVN <!-- PEANUTS: Switch 1; observed on Android on one device with one custom driver --> |
+| [Moving Out 2](010065D018172000/README.md) | `010065D018172000` | 5.0.0 (`v327680`) | 14.3.1 | Unity 2021.3.16f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [My Time at Sandrock](0100B63016916000/README.md) | `0100B63016916000` | 1.4.2.0 (provisional, packed on a PC, not run on a device) | 16.2.0 | Unity 2021.3.26f1 IL2CPP, Wwise | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS](01005A20190A6000/README.md) | `01005A20190A6000` | 1.70 (Android bring-up) | 14.3.0 | CyberConnect2 NUCC, Scaleform GFx on OpenGL | NVN, OpenGL UI <!-- PEANUTS: Peanuts-only profile --> |
 | [NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS, US release](0100D2D0190A4000/README.md) | `0100D2D0190A4000` | 1.70 (Android bring-up) | 14.3.0 | CyberConnect2 NUCC, Scaleform GFx on OpenGL | NVN, OpenGL UI <!-- PEANUTS: Peanuts-only profile --> |
@@ -227,6 +230,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Paper Mario: The Origami King](0100A3900C3E2000/README.md) | `0100A3900C3E2000` | 1.0.1 | 8.3.1 | Intelligent Systems' engine on NintendoWare | NVN |
 | [Paper Mario: The Thousand-Year Door](0100ECD018EBE000/README.md) | `0100ECD018EBE000` | 1.0.1 | 15.3.2 | Intelligent Systems' engine on NintendoWare | NVN |
 | [Outer Wilds](01003DC0144B6000/README.md) | `01003DC0144B6000` | 1.1.14, 1.1.15.1027 | 14.3.0 | Unity 2019.4.40f1 IL2CPP, FMOD | NVN |
+| [Overcooked! 2](01006FD0080B2000/README.md) | `01006FD0080B2000` | 1.0.17 (`v1114112`) | 5.5.0 | Unity 2017.4.8f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Patrick's Parabox](0100E44016C22000/README.md) | `0100E44016C22000` | 1.0.1 | 13.3.7 | Unity 2020.3.30f1 IL2CPP | NVN |
 | [Pepper Grinder](0100B98019068000/README.md) | `0100B98019068000` | 1.0.4 | 16.2.4 | Construct 2 game on MP2 Games' runtime (Chowdren) | NVN <!-- PEANUTS: a Peanuts profile, run on Android only --> |
 | [Persona 4 Golden](010062B01525C000/README.md) | `010062B01525C000` | 1.0.2 | 14.3.0 | Atlus in-house (CRI middleware) | NVN |
@@ -268,6 +272,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [Sea of Stars](01008C0016544000/README.md) | `01008C0016544000` | 1.0.45861 / 2.0.59001 / 3.0.60151 | 16.2.0 | Unity 2021.3.25f1 IL2CPP | NVN <!-- PEANUTS: added v0 and v983040 --> |
 | [SHIN MEGAMI TENSEI V: Vengeance](010069C01AB82000/README.md) | `010069C01AB82000` | 1.0.3 | 15.3.2 | Unreal Engine 4.27 | NVN |
 | [Silver Pines](0100D5B026844000/README.md) | `0100D5B026844000` | 1.0.0 (base) | 21.4.7 | Unity 6000.3.15f1 IL2CPP | NVN |
+| [Snipperclips](0100704000B3A000/README.md) | `0100704000B3A000` | 1.0.0 (base) | 0.12.13 | Unity IL2CPP, FMOD | NVN <!-- PEANUTS: Peanuts-only profile; the launch-era SDK 0 --> |
 | [SONIC X SHADOW GENERATIONS](01005EA01C0FC000/README.md) | `01005EA01C0FC000` | 1.1.0 | 17.5.3 | Hedgehog Engine 2, CRIWARE | NVN |
 | [SONIC X SHADOW GENERATIONS - Sonic Generations](01005EA01C0FC001/README.md) | `01005EA01C0FC001` | 1.1.0 (program 1) | 17.5.3 | Hedgehog Engine, CRIWARE | NVN |
 | [Spiritfarer](0100BD400DC52000/README.md) | `0100BD400DC52000` | 1.14 | 13 | Unity 2020.3.26f1 IL2CPP | NVN |
@@ -337,6 +342,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [TUNIC](0100DA801624E000/README.md) | `0100DA801624E000` | 1.0.3 | 14.3.0 | Unity 2020.3.36f1 IL2CPP, FMOD | NVN |
 | [Unicorn Overlord](010069401ADB8000/README.md) | `010069401ADB8000` | 1.05 | 16.2.4 | Vanillaware's engine | NVN |
 | [Unicorn Overlord, Asian release](010054B01AD92000/README.md) | `010054B01AD92000` | 1.05 | 16.2.4 | Vanillaware's engine | NVN |
+| [Unravel TWO](0100E5D00CC0C000/README.md) | `0100E5D00CC0C000` | 1.0.1 (`v65536`) | 6.4.0 | Frostbite | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Untitled Goose Game](010082400BCC6000/README.md) | `010082400BCC6000` |  | 8.2.0 | Unity 2018.4.1f1 IL2CPP, FMOD | NVN <!-- PEANUTS: Peanuts-only profile --> |
 | [Village in the Shade](0100254027E50000/README.md) | `0100254027E50000` | 1.3.1 | 20.5.15 | its studio's Nmpl engine (renderer in an NRO) | NVN <!-- PEANUTS: Peanuts-only profile; runs on Turnip and the system driver --> |
 | [WarioWare: Get It Together!](0100563010E0C000/README.md) | `0100563010E0C000` | 1.0.0 | 10.4.1 | NintendoWare Bezel Engine 1.50 | NVN <!-- PEANUTS: Peanuts-only profile; plays on an AYN Thor (Turnip) -->

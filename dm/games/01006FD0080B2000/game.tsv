@@ -1,0 +1,29 @@
+# Overcooked! 2 (Unity 2017.4.8f1, IL2CPP), SDK 5.5.0, NVN. Provisional: guessed from the survey, not played.
+# DLC 01006FD0080B3001-3005 come with the .nup. The shader split read 14,507 shaders (UnityFS + data.unity3d).
+
+title_id	01006FD0080B2000
+program_id	01006FD0080B2000
+
+name	Overcooked! 2
+ipa	Overcooked2.ipa
+app_category	public.app-category.games
+
+build	v1114112	1.0.17	main=111d4ad7fe0c2f45ae4f443166480c7f	subsdk0=3ea6dab83576bfbefbbe25941aab977f	sdk=0bce43d102a52d02033ca5e145d4be53
+package	v1114112
+shader_versions	v1114112
+
+modules	main subsdk0 sdk
+romfs_marker	Data/StreamingAssets/Switch/bundle1367
+zip_store	.assets:.dat:.png:.resource:.ress:.metallib
+
+# first start: SetHeapSize 0xc9400000 + modules 0x4600000 > app pool 0xcd500000, the game took the pool minus the 64 MB used memory it was told and
+# ignored its own 70 MB of modules, so the heap fell to 31 MB and it aborted on a 0x60000 request. mem_used 0x5000000 leaves the modules room
+# (Luigi's Mansion 3, the same 0x4600000 of modules, sets 0x4600000); the region is 1.5 GB more than the heap it asks for
+mem_reserve	0x160000000
+mem_alias	0x10000000
+mem_used	0x5000000
+sys_resource	0x0
+address_space	39
+
+shader_groups	/Data/=data
+shader_note	Overcooked! 2 shaders (provisional, 14507)

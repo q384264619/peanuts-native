@@ -1,0 +1,37 @@
+# Game profile of Biped (Switch, base game v0 + update 4.0.0 = v262144)
+# Format: see dm/games/README.md
+# NEXT Studio's Biped on Unity 2022.3.20f1 (IL2CPP), SDK 17.5.4 (one of the newest here); modules main + subsdk0 (NintendoSDK_movie) + sdk; FMOD and Wwise sound in the RomFS.
+# RomFS: Data, 141 files (2.28 GB) — resources.assets and the UnityFS bundles the shaders are in; Data/StreamingAssets, 505 files (1.02 GB) — .wem/.bnk audio, .webm movies, .lua/.json tables.
+# The shaders are Unity Shader objects in the AssetBundles and resources.assets (shader_split.py unityfs.py: 62,597 — pixel 31,281, vertex 31,277, compute 38), plus 11 GLSLC outputs in main (Unity's player takes those whole)
+
+# ---- Identity ----
+title_id	010067E01198A000
+program_id	010067E01198A000
+
+# ---- App ----
+name	Biped
+ipa	Biped.ipa
+app_category	public.app-category.games
+
+# ---- Versions ----
+build	v262144	4.0.0	main=aa0666074eb85215dadbae41a38c5404	subsdk0=d0c48eef6dc2f1e7ac8b8dd5b5b03a60	sdk=1ea0b9fe6cd6867b18e374a5d53d7950
+package	v262144
+shader_versions	v262144
+
+# ---- Files ----
+modules	main subsdk0 sdk
+romfs_marker	Data/resources.assets
+zip_store	.assets:.bnk:.dat:.png:.resource:.ress:.vrc:.webm:.wem:.metallib
+
+# ---- Memory ----
+# guess: the NPDM declares 16 MB of system resource (virtual address memory) and main sets a heap: a 5 GB block with a large alias region; the heap check sizes the heap region from the heap the game asks for.
+# The keys follow the measured Unity 2022 profiles (Cult of the Lamb, Ace Attorney Investigations Collection)
+mem_reserve	0x140000000
+mem_alias	0x118000000
+sys_resource	0x1000000
+app_pool	0x40000000
+address_space	39
+
+# ---- Shader split ----
+shader_groups	/Data/=data
+shader_note	Biped shaders (Unity 2022.3 shader objects in AssetBundles and resources.assets)
