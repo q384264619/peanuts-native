@@ -49,6 +49,12 @@ static int nvn_counting(void) {
 extern const char *nvn_names[NVN_NFUNC];
 extern void nvn_unimpl_entry(void);
 extern void nvn_prof_entry(void);
+extern void nvn_trace_entry(void);
+// Temporary debug build: every implemented NVN call is logged (name and the first six arguments), so a crash inside the game's own NVN copy is bracketed by the calls around it
+void nvn_trace_c(unsigned i, uint64_t a0, uint64_t a1, uint64_t a2, uint64_t a3, uint64_t a4, uint64_t a5) {
+    static unsigned long n; if (n > 6000) return; n++;
+    LOG("[nvnt] %s(%#llx, %#llx, %#llx, %#llx, %#llx, %#llx)", nvn_names[i], a0, a1, a2, a3, a4, a5);
+}
 extern void nvn_big_entry(void);
 void *nvn_big_real[NVN_NFUNC];            // the real implementation of functions that run on the big host stack (nvn_entry.S nvn_big_entry)
 void *nvn_real[NVN_NFUNC];               // DM_NVN_PROF: the real implementation called by the timing wrapper
@@ -194,6 +200,10 @@ static void nvn_api(int api[2]) {
     // only then: Donkey Kong Bananza (SDK 20.5.19) major == 231 and minor >= 30 (main+0x5c61a4), Splatoon Raiders (SDK 21.4.4) minor >= 39 (main+0x31b86b0)
     int m = dm_sdk_major();
     if (dm_sdk_ounce()) { api[0] = 231; if (!dm_sdk_nvn2_item(1, &api[1])) api[1] = g_devinfo2[1]; }
+    // The launch-era SDK 0.x (NVN 5.5.0p1 in Snipperclips, 0.12.13) asks for device API 52: its loader compares
+    // the major with a literal 52 (main+0x78c1e8) and needs the minor above 31, and with 53 it stops creating the
+    // graphics device (which leaves a null device behind and faults in nnMain). SDK 1..10 keep 53.313
+    else if (m == 0) { api[0] = 52; api[1] = 32; }
     else { api[0] = DM_SDK_OLD(m) ? 53 : g_devinfo[0]; api[1] = DM_SDK_OLD(m) ? 313 : g_devinfo[1]; }
     LOG("[nvn] device API %d.%d (SDK %d%s)", api[0], api[1], m, dm_sdk_ounce() ? ", Switch 2" : "");
 }
@@ -1142,7 +1152,7 @@ NVN(nvnSamplerInitialize, NVNboolean, NVNsampler *s, const NVNsamplerBuilder *b)
     // Older NVN headers (SDK <= 10, NVN 53) declare NVNsampler as 0x60 bytes and agl hashes bytes 0x08..0x5f to deduplicate sampler pool entries;
     // newer SDKs (NVN 55+) shrank NVNsampler to 0x30 bytes. Zero the full object for this SDK so trailing bytes never hold stack garbage.
     int m = dm_sdk_major();   // PEANUTS: NVNsampler layout for agl, #521 (0.1.8)
-    memset(s, 0, m > 0 && m <= 10 && !dm_sdk_ounce() ? 0x60 : sizeof(NVNsampler));
+    memset(s, 0, DM_SDK_OLD(m) && !dm_sdk_ounce() ? 0x60 : sizeof(NVNsampler));   // SDK 0.12 too (its NVN is older than 53)
     samp_t *o = (samp_t *)s; o->magic = MAGIC('S', 'M', 'P', 0); o->p = ((const samp_builder_t *)b)->p; return 1;
 }
 NVN(nvnSamplerFinalize, void, NVNsampler *s) { ((samp_t *)s)->magic = 0; }
@@ -2139,6 +2149,10 @@ __attribute__((constructor)) static void nvn_nops_register(void) {
         if (nvn_slot[i].fn != (void *)nvn_unimpl_entry && nvn_slot[i].fn != (void *)nvn_nop && strncmp(nvn_names[i], "nvnCommandBuffer", 16)) {
             nvn_big_real[i] = nvn_slot[i].fn; nvn_slot[i].fn = (void *)nvn_big_entry; nbig++;
         }
+    // DM_NVN_TRACE=1 (a debug switch): log every implemented call before it runs, name and arguments (nvn_trace_c); off by default, it costs a log line per call
+    if (getenv("DM_NVN_TRACE") && !getenv("DM_NVN_PROF"))   // PEANUTS: the two share nvn_real, which holds the function the wrapper calls (both on would call the trace entry from itself)
+        for (unsigned i = 0; i < NVN_NFUNC; i++)
+            if (nvn_slot[i].fn != (void *)nvn_unimpl_entry && nvn_slot[i].fn != (void *)nvn_nop) { nvn_real[i] = nvn_slot[i].fn; nvn_slot[i].fn = (void *)nvn_trace_entry; }
     // DM_NVN_PROF=1: implemented functions (except unimplemented stubs and present: present includes the display-link wait and is counted separately) get a timing wrapper, used to break down the time spent in the "translation layer recording phase"
     if (getenv("DM_NVN_PROF"))
         for (unsigned i = 0; i < NVN_NFUNC; i++)
@@ -2906,7 +2920,7 @@ NVN(nvnBufferBuilderSetDevice, void, NVNbufferBuilder *b, NVNdevice *d) { BB(b)-
 NVN(nvnBufferBuilderSetStorage, void, NVNbufferBuilder *b, NVNmemoryPool *p, ptrdiff_t off, size_t n) { BB(b)->pool = (const pool_t *)p; BB(b)->off = off; BB(b)->size = n; }
 NVN(nvnBufferInitialize, NVNboolean, NVNbuffer *buf, const NVNbufferBuilder *b) {
     const buf_builder_t *bb = (const buf_builder_t *)b;
-    if (!bb->pool || !bb->pool->mem) { LOG("[RED] BufferInitialize: pool has no storage (pool %p flags %#x offset %#llx size %#llx)", (const void *)bb->pool, bb->pool ? bb->pool->flags : 0, (unsigned long long)bb->off, (unsigned long long)bb->size); return 0; }
+    if (!bb->pool || (uintptr_t)bb->pool < 0x10000 || !bb->pool->mem) { LOG("[RED] BufferInitialize: pool has no storage (pool %p flags %#x offset %#llx size %#llx)", (const void *)bb->pool, bb->pool && (uintptr_t)bb->pool >= 0x10000 ? bb->pool->flags : 0, (unsigned long long)bb->off, (unsigned long long)bb->size); return 0; }
     // The NVN driver does not check a buffer's range against its pool, and the host's own GPU access never goes by the buffer: it takes an address and a length from the command (mtl_addr resolves it
     // in the pool's memory and reports a range that leaves the pool as its own red line). Breath of the Wild creates a 256 KB buffer over a 144 KB pool for a screen readback that feeds a
     // compressing encoder (when the pause menu opens, and near a save commit): the buffer's one use is a texture-to-buffer copy of the picture's own extent, which lies inside the pool. Not an error by itself: one line.
@@ -2918,11 +2932,30 @@ NVN(nvnBufferInitialize, NVNboolean, NVNbuffer *buf, const NVNbufferBuilder *b) 
 }
 NVN(nvnBufferFinalize, void, NVNbuffer *buf) { ((buf_t *)buf)->magic = 0; }
 NVN(nvnBufferSetDebugLabel, void, NVNbuffer *buf, const char *s) { (void)buf; (void)s; }
-NVN(nvnBufferGetAddress, NVNbufferAddress, const NVNbuffer *buf) { if (!shp_skip(SHK_BUFOBJ, (uint64_t)(uintptr_t)(BF(buf)->pool->mem + BF(buf)->off), BF(buf)->size)) mtl_pool_need(BF(buf)->pool->mem + BF(buf)->off, BF(buf)->size, "a buffer's address"); return (NVNbufferAddress)(BF(buf)->pool->mem + BF(buf)->off); }   // (again here: a virtual pool's storage may have moved since the buffer was made)
+// PEANUTS: a buffer the host cannot read is answered instead of crashing the host (Unravel TWO, Frostbite, SDK 6, 2026-12-24). The game hands nvnBufferGetAddress an object that is not
+// one of its initialized buffers: its pool word held 0x20, so the host read pool->mem at address 0x28 (SIGSEGV, read of 0x28). Valid NVN gives a buffer a pool that is a live pool
+// (POOL magic, storage), and a null or foreign pointer is never it — so all three are checked, with the object's own magic and the pool word logged the first times. The address is 0 then
+// (a buffer's GPU address of 0 is an ordinary value: the pool's base), never a fault.
+static int buf_readable(const buf_t *b, const char *what) {   // no dereference until the pool pointer is known to be a pool
+    static int said;
+    if (b->magic == MAGIC('B', 'U', 'F', 0) && b->pool && (uintptr_t)b->pool >= 0x10000 && b->pool->magic == MAGIC('P', 'O', 'O', 'L') && b->pool->mem) return 1;
+    if (__atomic_add_fetch(&said, 1, __ATOMIC_RELAXED) <= 3) {   // the caller (the thunks keep x30), its module+offset and the first words: what the object really is
+        extern module_t *module_of(const void *p);
+        uint64_t lr = (uint64_t)(uintptr_t)__builtin_return_address(0); module_t *m = module_of((void *)(uintptr_t)lr);
+        const uint64_t *w = (const uint64_t *)b; uint64_t ww[6] = {0};
+        if (!plat_mem_read((uint64_t)(uintptr_t)b, ww, sizeof ww)) w = ww;
+        LOG("[nvn] %s: not a readable buffer at %p (magic %#x pool %p off %#llx size %#llx), from %s+%#llx; words %#llx %#llx %#llx %#llx %#llx %#llx; answered as 0", what, (const void *)b, b->magic, (const void *)b->pool,
+            (unsigned long long)b->off, (unsigned long long)b->size, m ? m->name : "?", (unsigned long long)(m ? lr - (uint64_t)(uintptr_t)m->base : lr),
+            (unsigned long long)w[0], (unsigned long long)w[1], (unsigned long long)w[2], (unsigned long long)w[3], (unsigned long long)w[4], (unsigned long long)w[5]);
+        void dm_backtrace(uint64_t fp); dm_backtrace((uint64_t)__builtin_frame_address(0));   // the guest's frames (a thunk keeps no frame): which game function asked
+    }
+    return 0;
+}
+NVN(nvnBufferGetAddress, NVNbufferAddress, const NVNbuffer *buf) { if (!buf_readable(BF(buf), "BufferGetAddress")) return 0; if (!shp_skip(SHK_BUFOBJ, (uint64_t)(uintptr_t)(BF(buf)->pool->mem + BF(buf)->off), BF(buf)->size)) mtl_pool_need(BF(buf)->pool->mem + BF(buf)->off, BF(buf)->size, "a buffer's address"); return (NVNbufferAddress)(BF(buf)->pool->mem + BF(buf)->off); }   // (again here: a virtual pool's storage may have moved since the buffer was made)
 // A buffer or pool the CPU has no access to (NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS) maps to NULL, as in NVN, though the host's storage is CPU memory: EA SPORTS FC 27's Frostbite
 // renderer takes a buffer's GPU address as GetAddress + (its data pointer − Map), with a null data pointer for such a buffer (OpcodeCopySubresource), so a real pointer made the
 // copy's destination address 0 (FATAL buffer copy address is in no memory pool)
-NVN(nvnBufferMap, void *, const NVNbuffer *buf) { return BF(buf)->pool->flags & NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS ? NULL : BF(buf)->pool->mem + BF(buf)->off; }
+NVN(nvnBufferMap, void *, const NVNbuffer *buf) { if (!buf_readable(BF(buf), "BufferMap")) return NULL; return BF(buf)->pool->flags & NVN_MEMORY_POOL_FLAGS_CPU_NO_ACCESS ? NULL : BF(buf)->pool->mem + BF(buf)->off; }
 NVN(nvnBufferGetSize, size_t, const NVNbuffer *buf) { return (size_t)BF(buf)->size; }
 NVN(nvnBufferGetMemoryPool, NVNmemoryPool *, const NVNbuffer *buf) { return (NVNmemoryPool *)BF(buf)->pool; }
 NVN(nvnBufferGetMemoryOffset, ptrdiff_t, const NVNbuffer *buf) { return (ptrdiff_t)BF(buf)->off; }

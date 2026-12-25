@@ -147,6 +147,27 @@ void crash_dump_now(const char *why) { fprintf(stderr, "[dm] state dump (%s): ti
 // Only the first crashing thread prints its state: when several threads crash at once (Unity's job threads often do), the dumps used to interleave and the process hung in the dump without exiting.
 // Later threads stop in pause() until the process exits; the first thread re-entering (crashing again while printing, or the SIGALRM of the 15 s safety below) exits at once.
 static _Atomic uintptr_t g_crash_owner;
+
+// PEANUTS: the text a register points at, and the objects that text's neighbours point at (one level down). An assert message is a std::string: the register holds the
+// string object, whose eighth byte is the pointer to the text, so each word inside the target is followed once. Printable runs of 4+ bytes print, '|' between runs
+static void crash_peek(const char *tag, uint64_t a, int depth) {
+    if (a < 0x100000000ull || (a & 3)) return;
+    unsigned char b[256];
+    if (plat_mem_read(a, b, sizeof b)) return;
+    char out[320]; size_t o = 0; int run = 0;
+    for (size_t i = 0; i < sizeof b && o + 8 < sizeof out; i++) {
+        unsigned char c = b[i];
+        if (c >= 0x20 && c < 0x7f) { out[o++] = (char)c; run++; }
+        else { if (run >= 4) out[o++] = '|'; run = 0; }
+    }
+    if (o >= 4) { out[o] = 0; fprintf(stderr, "[dm]   txt %s @%#llx: %s\n", tag, (unsigned long long)a, out); }
+    if (depth > 0) return;
+    for (int k = 0; k < 8; k++) {
+        uint64_t v; memcpy(&v, b + k * 8, 8);
+        if (v >= 0x100000000ull && !(v & 3) && v / 0x1000 != a / 0x1000) { char t[48]; snprintf(t, sizeof t, "%s[%d]", tag, k * 8); crash_peek(t, v, depth + 1); }
+    }
+}
+
 static void crash_gate(int sig) {
     uintptr_t me = (uintptr_t)pthread_self(), none = 0;
     if (atomic_compare_exchange_strong(&g_crash_owner, &none, me)) { alarm(15); return; }
@@ -269,6 +290,8 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
         for (int k = 0; k < 6; k++) off("", w[k]);
         fputc('\n', stderr);
     }
+    // PEANUTS: the strings the registers point at (and one level of pointers inside those objects): an assert prints no text of its own, the message is in guest memory
+    for (int i = 0; i < 29; i++) { char t[8]; snprintf(t, sizeof t, "x%d", i); crash_peek(t, PLAT_UC_X(uc, i), 0); }
     dm_backtrace(PLAT_UC_FP(uc));
     // Stack scan: when the frame chain is broken (a return address was overwritten, pc = lr lands on garbage) the backtrace prints nothing; scan 512 words up from sp and list everything that resolves to a module / host symbol (nearest callers first)
     {   uint64_t sp = PLAT_UC_SP(uc);   // The frame just popped (when a return address was overwritten, the bad value and the leftovers of whatever overwrote it sit below sp)
